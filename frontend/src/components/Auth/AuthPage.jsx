@@ -7,7 +7,7 @@ export default function AuthPage({ onAuth, mode }) {
   const navigate = useNavigate();
   const isRegister = mode === 'register';
 
-  const [form, setForm]   = useState({ org_name: '', name: '', email: '', password: '' });
+  const [form, setForm] = useState({ org_name: '', name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -44,7 +44,7 @@ export default function AuthPage({ onAuth, mode }) {
         <div className="auth-logo">
           <span>🟢</span>
           <div>
-            <div className="auth-logo-brand">CKR Meta Marketing</div>
+            <div className="auth-logo-brand">PandaInfotech Marketing</div>
             <div className="auth-logo-tagline">WhatsApp Campaign Platform</div>
           </div>
         </div>
