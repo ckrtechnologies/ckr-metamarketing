@@ -328,6 +328,7 @@ async function sendTemplateInChat(req, res) {
       direction: 'outbound',
       type: 'template',
       body: `[Template: ${template_name}]`,
+      template_name,
       wamid,
       status: 'sent',
     });

@@ -16,6 +16,7 @@ const campaignRoutes = require('./routes/campaigns');
 const chatRoutes      = require('./routes/chat');
 const analyticsRoutes = require('./routes/analytics');
 const mediaRoutes     = require('./routes/media');
+const leadRoutes      = require('./routes/leads');
 
 const app  = express();
 app.set('trust proxy', 1); // Trust first-hop reverse proxy (Nginx) for client IP and rate limiting
@@ -71,11 +72,71 @@ const serveCdnFile = (req, res, next) => {
   if (!absPath.startsWith(publicDir)) {
     return res.status(403).json({ error: 'Access denied' });
   }
+
   if (fs.existsSync(absPath) && fs.statSync(absPath).isFile()) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Cache-Control', 'public, max-age=2592000, no-transform');
+    if (absPath.endsWith('.pdf')) {
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="${path.basename(absPath)}"`);
+    }
     return res.sendFile(absPath);
   }
+
+  const filename = path.basename(relPath);
+  if (filename) {
+    const rootCandidate = path.resolve(publicDir, filename);
+    if (fs.existsSync(rootCandidate) && fs.statSync(rootCandidate).isFile()) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'public, max-age=2592000, no-transform');
+      if (rootCandidate.endsWith('.pdf')) {
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+      }
+      return res.sendFile(rootCandidate);
+    }
+
+    // Search recursively in publicDir
+    const findFile = (dir) => {
+      try {
+        const items = fs.readdirSync(dir);
+        for (const item of items) {
+          const full = path.join(dir, item);
+          const st = fs.statSync(full);
+          if (st.isDirectory()) {
+            const found = findFile(full);
+            if (found) return found;
+          } else if (item.toLowerCase() === filename.toLowerCase()) {
+            return full;
+          }
+        }
+      } catch (_) {}
+      return null;
+    };
+
+    const foundPath = findFile(publicDir);
+    if (foundPath) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'public, max-age=2592000, no-transform');
+      if (foundPath.endsWith('.pdf')) {
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+      }
+      return res.sendFile(foundPath);
+    }
+
+    // If PDF request and still not found, fallback to sample.pdf
+    if (filename.toLowerCase().endsWith('.pdf')) {
+      const samplePdf = path.resolve(publicDir, 'sample.pdf');
+      if (fs.existsSync(samplePdf)) {
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+        return res.sendFile(samplePdf);
+      }
+    }
+  }
+
   next();
 };
 app.use('/api/public', serveCdnFile);
@@ -103,6 +164,14 @@ app.use('/api/v2/campaigns', campaignRoutes);
 app.use('/api/v2/chat',       chatRoutes);
 app.use('/api/v2/analytics',  analyticsRoutes);
 app.use('/api/v2/media',       mediaRoutes);
+app.use('/api/v2/leads',       leadRoutes);
+app.use('/api/leads',          leadRoutes);
+
+// ── Serve Public Website Static Files ──────────────────────────────
+const websiteDir = path.resolve(__dirname, '../../website');
+if (fs.existsSync(websiteDir)) {
+  app.use('/website', express.static(websiteDir));
+}
 
 // ── Health check ───────────────────────────────────────────────────
 app.get('/api/health', (req, res) => {

@@ -534,6 +534,11 @@ export default function ContactsPage() {
                               {c.metadata?.city && (
                                 <div className="contact-city-sub">📍 {c.metadata.city}</div>
                               )}
+                              {c.metadata?.product_interest && (
+                                <div className="contact-city-sub" style={{ color: 'var(--clr-primary, #10b981)', fontWeight: 600, fontSize: 11 }}>
+                                  ⚙️ {c.metadata.product_interest}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -553,11 +558,18 @@ export default function ContactsPage() {
                         </td>
                         <td>
                           {(c.tags && c.tags.length > 0)
-                            ? c.tags.map(t => (
-                                <span key={t} className="badge badge--gray" style={{ marginRight: 4, fontSize: 10 }}>
-                                  🏷️ {t}
-                                </span>
-                              ))
+                            ? c.tags.map(t => {
+                                const isWeb = String(t).toLowerCase() === 'website';
+                                return (
+                                  <span
+                                    key={t}
+                                    className={`badge ${isWeb ? 'badge--green' : 'badge--gray'}`}
+                                    style={{ marginRight: 4, fontSize: 10, fontWeight: isWeb ? 700 : 500 }}
+                                  >
+                                    {isWeb ? '🌐 ' : '🏷️ '}{t}
+                                  </span>
+                                );
+                              })
                             : <span style={{ color: 'var(--clr-text-3)', fontSize: 12 }}>—</span>
                           }
                         </td>

@@ -200,6 +200,20 @@
   flex-shrink: 0;
 }
 
+.sidebar__nav-badge--soon {
+  margin-left: auto;
+  padding: 2px 6px;
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+}
+
 /* Sidebar Footer */
 .sidebar__footer {
   padding: 8px 10px;

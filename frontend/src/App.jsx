@@ -12,6 +12,9 @@ import TemplatesPage from './components/Templates/TemplatesPage.jsx';
 import ChatPage      from './components/Chat/ChatPage.jsx';
 import ReportsPage   from './components/Reports/ReportsPage.jsx';
 import MediaManager  from './components/Media/MediaManager.jsx';
+import AdsManagerPage      from './components/FutureUpgrades/AdsManagerPage.jsx';
+import SchedulePostingPage from './components/FutureUpgrades/SchedulePostingPage.jsx';
+import WebsiteLeadForm     from './components/WebsiteLeadForm/WebsiteLeadForm.jsx';
 
 function ProtectedRoute({ user, org, title, children }) {
   if (!isLoggedIn() || !user) return <Navigate to="/login" replace />;
@@ -64,6 +67,8 @@ export default function App() {
       <Routes>
         <Route path="/login"    element={<AuthPage onAuth={(u, o) => { setUser(u); setOrg(o); }} mode="login" />} />
         <Route path="/register" element={<AuthPage onAuth={(u, o) => { setUser(u); setOrg(o); }} mode="register" />} />
+        <Route path="/lead-form" element={<WebsiteLeadForm />} />
+        <Route path="/enquiry"   element={<WebsiteLeadForm />} />
 
         <Route path="/dashboard" element={
           <ProtectedRoute user={user} org={org} title="Dashboard">
@@ -103,6 +108,16 @@ export default function App() {
         <Route path="/waba" element={
           <ProtectedRoute user={user} org={org} title="WhatsApp Numbers">
             <WABAPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/ads" element={
+          <ProtectedRoute user={user} org={org} title="Meta Ads Manager">
+            <AdsManagerPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/schedule" element={
+          <ProtectedRoute user={user} org={org} title="Social Schedule & AI Studio">
+            <SchedulePostingPage />
           </ProtectedRoute>
         } />
 

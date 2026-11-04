@@ -22,6 +22,18 @@ const CATEGORIES = [
 export default function TemplateBuilderModal({ wabaId, onClose, onSuccess }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const modalRef = React.useRef(null);
+
+  const setErrorMessage = (msg) => {
+    setError(msg);
+    if (msg) {
+      setTimeout(() => {
+        if (modalRef.current) {
+          modalRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 50);
+    }
+  };
 
   // Form State
   const [name, setName] = useState('');
@@ -96,19 +108,24 @@ export default function TemplateBuilderModal({ wabaId, onClose, onSuccess }) {
     // Clean name: lowercase, numbers, underscores only
     const cleanName = name.toLowerCase().trim().replace(/[^a-z0-9_]/g, '_');
     if (!cleanName) {
-      setError('Please provide a valid template name.');
+      setErrorMessage('Please provide a valid template name.');
       return;
     }
 
     if (!bodyText.trim()) {
-      setError('Template body text is required.');
+      setErrorMessage('Template body text is required.');
+      return;
+    }
+
+    if (bodyText.length > 1024) {
+      setErrorMessage(`Body text exceeds Meta limit of 1,024 characters (currently ${bodyText.length} characters). Please shorten it.`);
       return;
     }
 
     // Ensure all variables have sample values
     for (const v of detectedVars) {
       if (!bodyExamples[v] || !bodyExamples[v].trim()) {
-        setError(`Meta requires a sample value for variable {{${v}}}.`);
+        setErrorMessage(`Meta requires a sample value for variable {{${v}}}.`);
         return;
       }
     }
@@ -119,13 +136,13 @@ export default function TemplateBuilderModal({ wabaId, onClose, onSuccess }) {
       for (const b of validButtons) {
         if (b.type === 'URL') {
           if (!b.url || !b.url.trim().match(/^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+/i)) {
-            setError(`Button "${b.text}": Please provide a complete URL with domain (e.g. https://ckrtechnologies.in)`);
+            setErrorMessage(`Button "${b.text}": Please provide a complete URL with domain (e.g. https://ckrtechnologies.in)`);
             return;
           }
         }
         if (b.type === 'PHONE_NUMBER') {
           if (!b.phone_number || !b.phone_number.trim().match(/^\+?[0-9]{10,15}$/)) {
-            setError(`Button "${b.text}": Please provide a valid phone number with country code (e.g. +917042603342)`);
+            setErrorMessage(`Button "${b.text}": Please provide a valid phone number with country code (e.g. +917042603342)`);
             return;
           }
         }
@@ -152,14 +169,14 @@ export default function TemplateBuilderModal({ wabaId, onClose, onSuccess }) {
             headerHandle = uploadRes.url;
           }
         } catch (uErr) {
-          setError('Failed to upload sample file: ' + (uErr.response?.data?.error || uErr.message));
+          setErrorMessage('Failed to upload sample file: ' + (uErr.response?.data?.error || uErr.message));
           setSaving(false);
           return;
         }
       }
 
       if (!headerHandle) {
-        setError(`Meta requires a sample ${headerType === 'DOCUMENT' ? 'PDF document' : headerType.toLowerCase()} for approval review. Please select a sample file below.`);
+        setErrorMessage(`Meta requires a sample ${headerType === 'DOCUMENT' ? 'PDF document' : headerType.toLowerCase()} for approval review. Please select a sample file below.`);
         setSaving(false);
         return;
       }
@@ -224,22 +241,51 @@ export default function TemplateBuilderModal({ wabaId, onClose, onSuccess }) {
       if (onSuccess) onSuccess();
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to submit template to Meta.');
+      setErrorMessage(err.message || 'Failed to submit template to Meta.');
       setSaving(false);
     }
   }
 
   return (
     <div className="modal-overlay">
-      <div className="modal-box" style={{ maxWidth: 1040, maxHeight: '92vh', overflowY: 'auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div className="modal-box" ref={modalRef} style={{ maxWidth: 1040, maxHeight: '92vh', overflowY: 'auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div className="modal-title" style={{ margin: 0 }}>
             ✨ Create WhatsApp Template
           </div>
           <button className="btn btn--ghost btn--sm" onClick={onClose}>✕</button>
         </div>
 
-        {error && <div className="alert alert--danger" style={{ marginBottom: 16 }}>{error}</div>}
+        {error && (
+          <div
+            className="alert alert--danger"
+            style={{
+              marginBottom: 16,
+              padding: '12px 16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              fontSize: 13,
+              fontWeight: 600,
+              borderRadius: 8,
+              border: '1px solid #f87171',
+              backgroundColor: '#fef2f2',
+              color: '#991b1b',
+              boxShadow: '0 2px 8px rgba(239, 68, 68, 0.15)',
+            }}
+          >
+            <span style={{ fontSize: 18 }}>⚠️</span>
+            <div style={{ flex: 1 }}>{error}</div>
+            <button
+              type="button"
+              onClick={() => setError('')}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, color: '#991b1b', padding: '0 4px', fontWeight: 'bold' }}
+              title="Dismiss error"
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
         <div className="template-modal-layout">
           {/* Left Form */}
@@ -410,15 +456,22 @@ export default function TemplateBuilderModal({ wabaId, onClose, onSuccess }) {
             </div>
 
             {/* Body */}
-            <div className="card" style={{ padding: 14, background: 'var(--bg-subtle, #f8fafc)', border: '1px solid var(--border-default, #e2e8f0)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <label className="form-label" style={{ fontWeight: 700, margin: 0 }}>
-                  💬 Body Text *
-                </label>
+            <div className="card" style={{ padding: 16, background: 'var(--bg-subtle, #f8fafc)', border: '1px solid var(--border-default, #e2e8f0)', borderRadius: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <div>
+                  <label className="form-label" style={{ fontWeight: 700, margin: 0, fontSize: 13.5 }}>
+                    💬 Body Text *
+                  </label>
+                  <div style={{ fontSize: 11, color: 'var(--text-secondary, #64748b)', marginTop: 2 }}>
+                    Enter the main text of your message (max 1,024 characters).
+                  </div>
+                </div>
                 <button
                   type="button"
                   className="btn btn--secondary btn--xs"
                   onClick={handleAddVariable}
+                  title="Insert next variable placeholder {{1}}, {{2}}..."
+                  style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}
                 >
                   ➕ Add Variable
                 </button>
@@ -426,12 +479,41 @@ export default function TemplateBuilderModal({ wabaId, onClose, onSuccess }) {
 
               <textarea
                 className="form-textarea"
-                rows={4}
-                placeholder="e.g. Hello {{1}}, thank you for your enquiry. We are pleased to offer you {{2}}% discount valid till {{3}}."
+                rows={8}
+                style={{
+                  minHeight: 180,
+                  width: '100%',
+                  fontSize: 13.5,
+                  lineHeight: 1.6,
+                  padding: '12px 14px',
+                  borderRadius: 8,
+                  fontFamily: 'inherit',
+                  borderColor: bodyText.length > 1024 ? '#ef4444' : undefined,
+                  resize: 'vertical',
+                }}
+                placeholder="e.g. Hello {{1}}, thank you for your enquiry. We are pleased to offer you {{2}}% discount valid till {{3}}.\n\nFeel free to contact us if you have any questions!"
                 value={bodyText}
                 onChange={e => setBodyText(e.target.value)}
                 required
               />
+
+              {/* Character Counter & Formatting Help */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, fontSize: 11.5 }}>
+                <span style={{ color: 'var(--text-secondary, #64748b)' }}>
+                  Formatting: <strong>*bold*</strong>, <em>_italic_</em>, ~strike~
+                </span>
+                <span
+                  style={{
+                    fontWeight: 700,
+                    color: bodyText.length > 1024 ? '#dc2626' : bodyText.length > 900 ? '#d97706' : '#16a34a',
+                    padding: '2px 8px',
+                    borderRadius: 6,
+                    background: bodyText.length > 1024 ? '#fee2e2' : bodyText.length > 900 ? '#fef3c7' : '#f0fdf4',
+                  }}
+                >
+                  {bodyText.length} / 1,024 characters {1024 - bodyText.length >= 0 ? `(${1024 - bodyText.length} remaining)` : `(exceeded by ${bodyText.length - 1024})`}
+                </span>
+              </div>
 
               {/* Sample values for variables */}
               {detectedVars.length > 0 && (

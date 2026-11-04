@@ -77,6 +77,266 @@ function MessageStatusIcon({ status }) {
   return null;
 }
 
+const BUILTIN_TEMPLATES = {
+  hello_world: {
+    name: 'hello_world',
+    language: 'en_US',
+    components: [
+      {
+        type: 'BODY',
+        text: 'Hello World! Welcome and congratulations on choosing WhatsApp to communicate with your customers.'
+      }
+    ]
+  },
+  pdf2: {
+    name: 'pdf2',
+    language: 'en',
+    components: [
+      {
+        type: 'HEADER',
+        format: 'DOCUMENT',
+        text: 'Information_Brochure.pdf'
+      },
+      {
+        type: 'BODY',
+        text: 'Hello {{1}},\n\nPlease find the requested PDF document attached above. Let us know if you need any additional assistance.'
+      },
+      {
+        type: 'FOOTER',
+        text: 'CKR Meta Marketing'
+      },
+      {
+        type: 'BUTTONS',
+        buttons: [
+          { type: 'URL', text: 'View Document' }
+        ]
+      }
+    ]
+  }
+};
+
+function formatLastMessage(msg) {
+  if (!msg) return '—';
+  const tplMatch = msg.match(/(?:You:\s*)?\[Template:\s*([^\]]+)\]/i);
+  if (tplMatch) {
+    const isYou = msg.startsWith('You:');
+    return `${isYou ? 'You: ' : ''}📄 Template: ${tplMatch[1]}`;
+  }
+  return msg;
+}
+
+function formatWhatsAppText(text, customerName) {
+  if (!text) return null;
+  let rendered = text.replace(/{{\s*1\s*}}/g, customerName || 'Customer');
+  rendered = rendered.replace(/{{\s*(\d+)\s*}}/g, (_, num) => `{{${num}}}`);
+
+  const lines = rendered.split('\n');
+  return lines.map((line, lineIdx) => {
+    const parts = [];
+    const regex = /(\*([^*]+)\*|_([^_]+)_|~([^~]+)~|`([^`]+)`|(\{\{\d+\}\}))/g;
+    let match;
+    let lastIndex = 0;
+    let keyIdx = 0;
+
+    while ((match = regex.exec(line)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push(line.substring(lastIndex, match.index));
+      }
+      if (match[2]) {
+        parts.push(<strong key={keyIdx++}>{match[2]}</strong>);
+      } else if (match[3]) {
+        parts.push(<em key={keyIdx++}>{match[3]}</em>);
+      } else if (match[4]) {
+        parts.push(<del key={keyIdx++}>{match[4]}</del>);
+      } else if (match[5]) {
+        parts.push(<code key={keyIdx++} style={{ background: 'rgba(0,0,0,0.06)', padding: '1px 4px', borderRadius: 3 }}>{match[5]}</code>);
+      } else if (match[6]) {
+        parts.push(<span key={keyIdx++} className="wa-bubble-var">{match[6]}</span>);
+      }
+      lastIndex = regex.lastIndex;
+    }
+    if (lastIndex < line.length) {
+      parts.push(line.substring(lastIndex));
+    }
+
+    return (
+      <React.Fragment key={lineIdx}>
+        {parts.length > 0 ? parts : (line || <br />)}
+        {lineIdx < lines.length - 1 && <br />}
+      </React.Fragment>
+    );
+  });
+}
+
+function handleDefaultButtonClick(btn, setText) {
+  if (btn.type === 'URL') {
+    let url = btn.url ? btn.url.trim() : 'https://pandamachines.com';
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://' + url;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  } else if (btn.type === 'PHONE_NUMBER') {
+    const phone = btn.phone_number ? btn.phone_number.trim() : '+917982296878';
+    window.open(`tel:${phone.replace(/\s+/g, '')}`, '_self');
+  } else if (btn.type === 'QUICK_REPLY') {
+    if (setText) setText(btn.text || '');
+  }
+}
+
+function renderTemplateMessage(msg, templatesMap = {}, customerName = '', onOpenMedia = null, onButtonClick = null) {
+  const match = typeof msg.body === 'string' ? msg.body.match(/\[Template:\s*([^\]]+)\]/i) : null;
+  const rawTplName = msg.template_name || (match ? match[1].trim() : '') || 'template';
+  const tpl = templatesMap[rawTplName] || templatesMap[rawTplName.toLowerCase()];
+
+  const headerComp = tpl?.components?.find(c => c.type === 'HEADER');
+  const bodyComp = tpl?.components?.find(c => c.type === 'BODY');
+  const footerComp = tpl?.components?.find(c => c.type === 'FOOTER');
+  const buttonsComp = tpl?.components?.find(c => c.type === 'BUTTONS');
+
+  const isDoc = headerComp?.format === 'DOCUMENT' || rawTplName.toLowerCase().includes('pdf') || rawTplName.toLowerCase().includes('doc');
+  const isImage = headerComp?.format === 'IMAGE' || rawTplName.toLowerCase().includes('img') || rawTplName.toLowerCase().includes('image');
+  const isVideo = headerComp?.format === 'VIDEO';
+
+  const bodyText = bodyComp?.text || (tpl ? '' : (msg.body && !msg.body.startsWith('[Template:') ? msg.body : ''));
+
+  // Resolve URLs
+  const cdnOrigin = API_BASE.replace(/\/api\/?$/, '');
+  const docTitle = headerComp?.text || `${rawTplName}.pdf`;
+  const cleanDocName = docTitle.endsWith('.pdf') ? docTitle : `${docTitle}.pdf`;
+
+  const sampleUrl = headerComp?.example?.header_handle?.[0];
+  let docUrl = `${cdnOrigin}/public/${cleanDocName}`;
+  if (sampleUrl && (sampleUrl.startsWith('http://') || sampleUrl.startsWith('https://') || sampleUrl.startsWith('/'))) {
+    docUrl = sampleUrl;
+  } else if (headerComp?.url) {
+    docUrl = headerComp.url;
+  }
+
+  let imageUrl = `${cdnOrigin}/public/${rawTplName}.jpg`;
+  if (sampleUrl && (sampleUrl.startsWith('http://') || sampleUrl.startsWith('https://') || sampleUrl.startsWith('/'))) {
+    imageUrl = sampleUrl;
+  } else if (headerComp?.url) {
+    imageUrl = headerComp.url;
+  }
+
+  let videoUrl = `${cdnOrigin}/public/${rawTplName}.mp4`;
+  if (sampleUrl && (sampleUrl.startsWith('http://') || sampleUrl.startsWith('https://') || sampleUrl.startsWith('/'))) {
+    videoUrl = sampleUrl;
+  } else if (headerComp?.url) {
+    videoUrl = headerComp.url;
+  }
+
+  return (
+    <div className="chat-template-card">
+      <div className="chat-template-badge-row">
+        <span className="chat-template-tag">
+          <span style={{ fontSize: 11 }}>⚡</span>
+          <span>{tpl?.name || rawTplName}</span>
+          {tpl?.language && <span style={{ opacity: 0.65, fontWeight: 'normal' }}>({tpl.language})</span>}
+        </span>
+      </div>
+
+      {(headerComp || isDoc || isImage || isVideo) && (
+        <div className="chat-template-header">
+          {headerComp?.format === 'TEXT' && headerComp.text && (
+            <div className="chat-template-header-text">{headerComp.text}</div>
+          )}
+          {isDoc && (
+            <div
+              className="chat-template-header-doc chat-template-header-doc--clickable"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onOpenMedia) {
+                  onOpenMedia(docUrl, docTitle, 'document');
+                } else {
+                  window.open(docUrl, '_blank', 'noopener,noreferrer');
+                }
+              }}
+              title="Click to open and view PDF"
+            >
+              <span className="chat-template-doc-icon">📄</span>
+              <div className="chat-template-doc-info">
+                <div className="chat-template-doc-title">{docTitle}</div>
+                <div className="chat-template-doc-sub">Click to view & download PDF ↗</div>
+              </div>
+              <span className="chat-template-open-pill">View ↗</span>
+            </div>
+          )}
+          {isImage && (
+            <div
+              className="chat-template-header-media chat-template-header-media--clickable"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onOpenMedia) {
+                  onOpenMedia(imageUrl, `${rawTplName}.jpg`, 'image');
+                } else {
+                  window.open(imageUrl, '_blank', 'noopener,noreferrer');
+                }
+              }}
+              title="Click to open image"
+            >
+              🖼️ <span>View Image Attachment ↗</span>
+            </div>
+          )}
+          {isVideo && (
+            <div
+              className="chat-template-header-media chat-template-header-media--clickable"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onOpenMedia) {
+                  onOpenMedia(videoUrl, `${rawTplName}.mp4`, 'video');
+                } else {
+                  window.open(videoUrl, '_blank', 'noopener,noreferrer');
+                }
+              }}
+              title="Click to play video"
+            >
+              ▶️ <span>Play Video Attachment ↗</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="chat-template-body">
+        {bodyText ? formatWhatsAppText(bodyText, customerName) : (
+          <span style={{ fontStyle: 'italic', opacity: 0.85 }}>WhatsApp official template message</span>
+        )}
+      </div>
+
+      {footerComp?.text && (
+        <div className="chat-template-footer">{footerComp.text}</div>
+      )}
+
+      {buttonsComp?.buttons && buttonsComp.buttons.length > 0 && (
+        <div className="chat-template-buttons">
+          {buttonsComp.buttons.map((btn, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className="chat-template-btn chat-template-btn--clickable"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onButtonClick) {
+                  onButtonClick(btn);
+                } else {
+                  handleDefaultButtonClick(btn);
+                }
+              }}
+              title={btn.type === 'URL' ? `Open ${btn.url || 'link'}` : btn.type === 'PHONE_NUMBER' ? `Call ${btn.phone_number}` : `Reply "${btn.text}"`}
+            >
+              {btn.type === 'URL' && '🔗 '}
+              {btn.type === 'PHONE_NUMBER' && '📞 '}
+              {btn.type === 'QUICK_REPLY' && '💬 '}
+              <span>{btn.text || 'Action'}</span>
+              {btn.type === 'URL' && <span style={{ opacity: 0.6, fontSize: 10, marginLeft: 3 }}>↗</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ChatPage({ user, org }) {
   const orgId = user?.org_id || org?.id;
   const [searchParams, setSearchParams] = useSearchParams();
@@ -125,6 +385,7 @@ export default function ChatPage({ user, org }) {
   const [selectedTemplateName, setSelectedTemplateName] = useState('');
   const [templateVariables, setTemplateVariables] = useState({});
   const [sendingTemplate, setSendingTemplate] = useState(false);
+  const [templatesMap, setTemplatesMap] = useState(BUILTIN_TEMPLATES);
 
   const messagesEndRef = useRef(null);
   const socketRef = useRef(null);
@@ -157,7 +418,28 @@ export default function ChatPage({ user, org }) {
         listGroups(),
         listTags(),
       ]);
-      if (wabaData.status === 'fulfilled') setWabas(wabaData.value.accounts || []);
+      if (wabaData.status === 'fulfilled') {
+        const accs = wabaData.value.accounts || [];
+        setWabas(accs);
+        accs.forEach(acc => {
+          getWabaTemplates(acc.id, { all: 'true' })
+            .then(tData => {
+              if (tData?.templates && Array.isArray(tData.templates)) {
+                setTemplatesMap(prev => {
+                  const updated = { ...prev };
+                  tData.templates.forEach(t => {
+                    if (t.name) {
+                      updated[t.name] = t;
+                      updated[t.name.toLowerCase()] = t;
+                    }
+                  });
+                  return updated;
+                });
+              }
+            })
+            .catch(() => {});
+        });
+      }
       if (groupsData.status === 'fulfilled') setGroups(groupsData.value.groups || []);
       if (tagsData.status === 'fulfilled') setTags(tagsData.value.tags || []);
     } catch (e) { }
@@ -392,6 +674,25 @@ export default function ChatPage({ user, org }) {
     setAttachment(null);
 
     try {
+      if (conv?.waba_id) {
+        getWabaTemplates(conv.waba_id, { all: 'true' })
+          .then(tplData => {
+            if (tplData?.templates && Array.isArray(tplData.templates)) {
+              setTemplatesMap(prev => {
+                const updated = { ...prev };
+                tplData.templates.forEach(t => {
+                  if (t.name) {
+                    updated[t.name] = t;
+                    updated[t.name.toLowerCase()] = t;
+                  }
+                });
+                return updated;
+              });
+            }
+          })
+          .catch(() => {});
+      }
+
       const data = await getConversation(conv.id);
       const msgs = data.messages || [];
       const freshConv = data.conversation ? { ...conv, ...data.conversation } : conv;
@@ -591,8 +892,19 @@ export default function ChatPage({ user, org }) {
 
   // Parse Media Body format: [Image: caption | URL: https://...]
   function renderMessageBody(msg) {
-    if (msg.type === 'template') {
-      return <div className="msg-template-badge">📄 {msg.body}</div>;
+    const isTemplate = msg.type === 'template' || (typeof msg.body === 'string' && msg.body.trim().startsWith('[Template:'));
+    if (isTemplate) {
+      return renderTemplateMessage(
+        msg,
+        templatesMap,
+        activeConv?.customer_name,
+        (url, filename, type) => {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        },
+        (btn) => {
+          handleDefaultButtonClick(btn, setText);
+        }
+      );
     }
 
     if (msg.type === 'image' || msg.type === 'document' || msg.type === 'video') {
@@ -780,7 +1092,7 @@ export default function ChatPage({ user, org }) {
                         <span className="conv-time">{timeAgo(c.last_message_at || c.created_at)}</span>
                       </div>
                       <div className="conv-bottom">
-                        <span className="conv-preview">{c.last_message || '—'}</span>
+                        <span className="conv-preview">{formatLastMessage(c.last_message)}</span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
                           {open && <span className="window-pill window-pill--open">24h</span>}
                           {isUnread && (

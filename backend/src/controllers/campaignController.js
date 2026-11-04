@@ -189,6 +189,7 @@ async function launchCampaign(req, res) {
               direction: 'outbound',
               type: 'template',
               body: `[Template: ${campaign.template_name}]`,
+              template_name: campaign.template_name,
               wamid,
               status: 'sent',
             });

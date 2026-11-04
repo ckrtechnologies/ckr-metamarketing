@@ -656,3 +656,230 @@
   color: var(--clr-danger, #ff4d4f) !important;
   background: rgba(255, 77, 79, 0.12);
 }
+
+/* ── Formatted WhatsApp Template Card in Chat ───────────────── */
+.chat-template-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 240px;
+  max-width: 380px;
+}
+
+.chat-template-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.chat-template-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.07);
+  color: #075e54;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+}
+
+.msg-bubble--in .chat-template-tag {
+  background: rgba(37, 211, 102, 0.12);
+  color: #128c7e;
+}
+
+.chat-template-header {
+  margin-bottom: 4px;
+}
+
+.chat-template-header-text {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: inherit;
+  margin-bottom: 4px;
+}
+
+.chat-template-header-doc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.msg-bubble--in .chat-template-header-doc {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.chat-template-doc-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.chat-template-doc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-template-doc-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-template-doc-sub {
+  font-size: 10.5px;
+  opacity: 0.7;
+}
+
+.chat-template-header-media {
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.chat-template-body {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: inherit;
+  word-break: break-word;
+}
+
+.chat-template-footer {
+  font-size: 11px;
+  opacity: 0.7;
+  font-style: italic;
+  margin-top: 2px;
+}
+
+.chat-template-buttons {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  margin-top: 6px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.msg-bubble--in .chat-template-buttons {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.chat-template-btn {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0369a1;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.msg-bubble--in .chat-template-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #38bdf8;
+}
+
+/* ── Interactive & Clickable Template Elements ──────────────── */
+.chat-template-header-doc--clickable {
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.chat-template-header-doc--clickable:hover {
+  background: rgba(0, 0, 0, 0.1) !important;
+  border-color: rgba(0, 0, 0, 0.2) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.msg-bubble--in .chat-template-header-doc--clickable:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.chat-template-open-pill {
+  font-size: 11px;
+  font-weight: 700;
+  background: #075e54;
+  color: #fff;
+  padding: 3px 9px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.chat-template-header-doc--clickable:hover .chat-template-open-pill {
+  transform: scale(1.06);
+  background: #054c44;
+}
+
+.msg-bubble--in .chat-template-open-pill {
+  background: #25d366;
+  color: #075e54;
+}
+
+.chat-template-header-media--clickable {
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.chat-template-header-media--clickable:hover {
+  background: rgba(0, 0, 0, 0.12) !important;
+  transform: translateY(-1px);
+}
+
+.chat-template-btn--clickable {
+  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  width: 100%;
+  transition: all 0.15s ease;
+  user-select: none;
+  font-family: inherit;
+}
+
+.chat-template-btn--clickable:hover {
+  background: #ffffff !important;
+  color: #0284c7 !important;
+  border-color: #0284c7 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.chat-template-btn--clickable:active {
+  transform: translateY(0);
+}
+
+.msg-bubble--in .chat-template-btn--clickable:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: #38bdf8 !important;
+  color: #38bdf8 !important;
+}
