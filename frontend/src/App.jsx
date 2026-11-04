@@ -66,7 +66,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login"    element={<AuthPage onAuth={(u, o) => { setUser(u); setOrg(o); }} mode="login" />} />
-        <Route path="/register" element={<AuthPage onAuth={(u, o) => { setUser(u); setOrg(o); }} mode="register" />} />
+        <Route path="/register" element={<Navigate to="/login" replace />} />
         <Route path="/lead-form" element={<WebsiteLeadForm />} />
         <Route path="/enquiry"   element={<WebsiteLeadForm />} />
 

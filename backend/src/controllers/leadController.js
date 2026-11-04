@@ -34,14 +34,25 @@ async function captureWebsiteLead(req, res) {
     // Determine target org_id
     let orgId = customOrgId;
     if (!orgId) {
-      const { data: org, error: orgErr } = await supabase
+      const targetSlug = process.env.ORG_SLUG || 'panda-infotech';
+      let { data: org } = await supabase
         .from('organizations')
         .select('id')
-        .order('created_at', { ascending: true })
-        .limit(1)
+        .eq('slug', targetSlug)
         .maybeSingle();
 
-      if (orgErr || !org) {
+      // Fallback if specific slug not found
+      if (!org) {
+        const fallback = await supabase
+          .from('organizations')
+          .select('id')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        org = fallback.data;
+      }
+
+      if (!org) {
         return res.status(500).json({ error: 'No active organization configured in CRM' });
       }
       orgId = org.id;

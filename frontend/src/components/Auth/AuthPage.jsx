@@ -119,17 +119,10 @@ export default function AuthPage({ onAuth, mode }) {
           <button type="submit" className="btn btn--primary btn--lg auth-submit" disabled={loading}>
             {loading
               ? <><span className="spinner" style={{ width: 18, height: 18 }} /> Loading...</>
-              : isRegister ? '🚀 Create Organization' : '→ Sign In'
+              : '→ Sign In'
             }
           </button>
         </form>
-
-        <div className="auth-switch">
-          {isRegister
-            ? <span>Already have an account? <Link to="/login">Sign in</Link></span>
-            : <span>No account yet? <Link to="/register">Create one free</Link></span>
-          }
-        </div>
       </div>
     </div>
   );
