@@ -58,6 +58,12 @@ export const api = createApi({
     inviteMember: builder.mutation({
       query: body => ({ url: '/auth/invite', method: 'POST', body }),
     }),
+    registerFcmToken: builder.mutation({
+      query: body => ({ url: '/auth/fcm-token', method: 'POST', body }),
+    }),
+    unregisterFcmToken: builder.mutation({
+      query: body => ({ url: '/auth/fcm-token', method: 'DELETE', body }),
+    }),
 
     // ── Analytics (Dashboard & Reports) ───────────────────────────
     getAnalyticsAll: builder.query({
@@ -282,6 +288,8 @@ export const {
   useLoginMutation,
   useLazyGetMeQuery,
   useInviteMemberMutation,
+  useRegisterFcmTokenMutation,
+  useUnregisterFcmTokenMutation,
   useGetAnalyticsAllQuery,
   useGetUnreadCountQuery,
   useListConversationsQuery,

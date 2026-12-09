@@ -3,6 +3,7 @@ const { upsertConversation, addMessage, updateMessageStatus } = require('../repo
 const orgRepo = require('../repositories/orgRepo');
 const { getMediaUrl, downloadMediaData } = require('../utils/metaClient');
 const { getOrgPublicDir } = require('../utils/paths');
+const { sendPushToOrg } = require('../utils/fcm');
 const fs = require('fs');
 const path = require('path');
 
@@ -198,6 +199,16 @@ async function handleInboundMessage(value, msg, req) {
     if (org_id) io.to(org_id).emit('new_message', payload);
     io.emit('new_message', payload);
   }
+
+  sendPushToOrg(org_id, {
+    title: customerName ? `${customerName} (+${from})` : `+${from}`,
+    body: (body || `[${msgType}]`).substring(0, 140),
+    data: {
+      conversation_id: conv.id,
+      customer_phone: from,
+      customer_name: customerName || '',
+    },
+  }).catch(err => console.warn('[fcm:push error]', err.message));
 }
 
 // ── Delivery Status Handler ───────────────────────────────────

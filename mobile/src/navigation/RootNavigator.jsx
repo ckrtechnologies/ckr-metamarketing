@@ -1,8 +1,10 @@
-import React from 'react';
-import { useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ROUTES } from './routes';
 import MainTabs from './MainTabs';
+import { api, useRegisterFcmTokenMutation } from '../store/api';
+import { setupNotificationHandlers, syncFcmToken } from '../services/notifications';
 import M02Splash from '../features/auth/screens/M02Splash';
 import M01Login from '../features/auth/screens/M01Login';
 import M23Account from '../features/auth/screens/M23Account';
@@ -25,8 +27,34 @@ import M22WabaConnect from '../features/waba/screens/M22WabaConnect';
 
 const Stack = createNativeStackNavigator();
 
-export default function RootNavigator() {
+export default function RootNavigator({ navigationRef }) {
+  const dispatch = useDispatch();
   const { hydrating, isAuthenticated } = useSelector(state => state.auth);
+  const [registerFcmToken] = useRegisterFcmTokenMutation();
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    let unsubRefresh = () => {};
+    let active = true;
+
+    syncFcmToken(registerFcmToken).then(unsub => {
+      if (active && typeof unsub === 'function') {
+        unsubRefresh = unsub;
+      } else if (typeof unsub === 'function') {
+        unsub();
+      }
+    });
+
+    const unsubHandlers = setupNotificationHandlers(navigationRef, () => {
+      dispatch(api.util.invalidateTags(['Chat']));
+    });
+
+    return () => {
+      active = false;
+      unsubRefresh();
+      unsubHandlers();
+    };
+  }, [dispatch, isAuthenticated, navigationRef, registerFcmToken]);
 
   if (hydrating) {
     return (

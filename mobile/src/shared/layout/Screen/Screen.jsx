@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SystemBars } from 'react-native-edge-to-edge';
 import { colors, sizing, theme } from '../../../theme/tokens';
 import ScreenBody from './ScreenBody';
@@ -40,21 +41,45 @@ export default function Screen({
       ) : (
         top && <View style={[styles.statusBarBg, { height: insets.top }]} />
       )}
-      <ScreenBody
-        variant={variant}
-        footerHeight={effectiveFooterHeight}
-        bottomInset={bottom ? insets.bottom : 0}
-        {...rest}
-      >
-        {children}
-      </ScreenBody>
-      {footer && (
-        <ScreenFooter
-          bottomInset={insets.bottom}
-          onLayout={e => setMeasuredFooterHeight(e.nativeEvent.layout.height)}
-        >
-          {footer}
-        </ScreenFooter>
+      {variant === 'chat' ? (
+        <KeyboardAvoidingView style={styles.flex} behavior="padding">
+          <ScreenBody
+            variant={variant}
+            footerHeight={effectiveFooterHeight}
+            bottomInset={bottom ? insets.bottom : 0}
+            {...rest}
+          >
+            {children}
+          </ScreenBody>
+          {footer && (
+            <ScreenFooter
+              sticky={false}
+              bottomInset={insets.bottom}
+              onLayout={e => setMeasuredFooterHeight(e.nativeEvent.layout.height)}
+            >
+              {footer}
+            </ScreenFooter>
+          )}
+        </KeyboardAvoidingView>
+      ) : (
+        <>
+          <ScreenBody
+            variant={variant}
+            footerHeight={effectiveFooterHeight}
+            bottomInset={bottom ? insets.bottom : 0}
+            {...rest}
+          >
+            {children}
+          </ScreenBody>
+          {footer && (
+            <ScreenFooter
+              bottomInset={insets.bottom}
+              onLayout={e => setMeasuredFooterHeight(e.nativeEvent.layout.height)}
+            >
+              {footer}
+            </ScreenFooter>
+          )}
+        </>
       )}
     </View>
   );
@@ -62,6 +87,7 @@ export default function Screen({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  flex: { flex: 1 },
   statusBarBg: { backgroundColor: colors.textPrimary },
   headerWrap: {
     backgroundColor: colors.textPrimary,

@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const orgRepo = require('../repositories/orgRepo');
+const { saveDeviceToken, removeDeviceToken } = require('../utils/fcm');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'changeme';
 const JWT_EXPIRES = process.env.JWT_EXPIRES_IN || '7d';
@@ -115,4 +116,32 @@ async function invite(req, res) {
   }
 }
 
-module.exports = { register, login, me, invite };
+// POST /api/auth/fcm-token
+async function registerFcmToken(req, res) {
+  try {
+    const { fcm_token, platform = 'android' } = req.body;
+    if (!fcm_token) return res.status(400).json({ error: 'fcm_token is required' });
+    await saveDeviceToken({
+      org_id: req.orgId,
+      user_id: req.user.id,
+      fcm_token,
+      platform,
+    });
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+}
+
+// DELETE /api/auth/fcm-token
+async function unregisterFcmToken(req, res) {
+  try {
+    const { fcm_token } = req.body || {};
+    await removeDeviceToken({ user_id: req.user.id, fcm_token });
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+}
+
+module.exports = { register, login, me, invite, registerFcmToken, unregisterFcmToken };

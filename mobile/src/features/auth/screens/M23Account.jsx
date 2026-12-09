@@ -12,7 +12,8 @@ import Screen from '../../../shared/layout/Screen';
 import AppBar from '../../../shared/layout/AppBar';
 import { clearToken } from '../../../utils/storage';
 import { disconnectSocket } from '../../../services/socket';
-import { api, useInviteMemberMutation } from '../../../store/api';
+import { removeFcmTokenOnLogout } from '../../../services/notifications';
+import { api, useInviteMemberMutation, useUnregisterFcmTokenMutation } from '../../../store/api';
 import { clearSession } from '../slice';
 import { colors, radii, spacing, typography } from '../../../theme/tokens';
 
@@ -29,6 +30,7 @@ export default function M23Account() {
   const [feedback, setFeedback] = useState(null);
   const inviteEmailRef = useRef(null);
   const [inviteMember, { isLoading: inviting }] = useInviteMemberMutation();
+  const [unregisterFcmToken] = useUnregisterFcmTokenMutation();
 
   async function handleInvite() {
     if (!inviteName.trim() || !inviteEmail.trim()) {
@@ -51,6 +53,7 @@ export default function M23Account() {
   }
 
   async function handleSignOut() {
+    await removeFcmTokenOnLogout(unregisterFcmToken);
     disconnectSocket();
     await clearToken();
     dispatch(api.util.resetApiState());

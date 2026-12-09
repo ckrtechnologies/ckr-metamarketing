@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   IconLayoutDashboard,
@@ -9,6 +9,8 @@ import {
 } from '../shared/ui/Icons';
 import { ROUTES } from './routes';
 import { colors, sizing } from '../theme/tokens';
+import { useGetUnreadCountQuery } from '../store/api';
+import { connectSocket } from '../services/socket';
 import M03Dashboard from '../features/dashboard/screens/M03Dashboard';
 import M04ChatList from '../features/chat/screens/M04ChatList';
 import M07CampaignList from '../features/campaigns/screens/M07CampaignList';
@@ -24,6 +26,32 @@ const renderContactsIcon = ({ color, size }) => <IconUsers size={size} color={co
 const renderMoreIcon = ({ color, size }) => <IconApps size={size} color={color} />;
 
 export default function MainTabs() {
+  const { data, refetch } = useGetUnreadCountQuery();
+  const unread = data?.unread || 0;
+
+  useEffect(() => {
+    let mounted = true;
+    let socketRef = null;
+    const onUpdate = () => {
+      if (mounted) refetch();
+    };
+    connectSocket().then(socket => {
+      if (!mounted || !socket) return;
+      socketRef = socket;
+      socket.on('new_message', onUpdate);
+      socket.on('conversation_deleted', onUpdate);
+    });
+    return () => {
+      mounted = false;
+      if (socketRef) {
+        socketRef.off('new_message', onUpdate);
+        socketRef.off('conversation_deleted', onUpdate);
+      }
+    };
+  }, [refetch]);
+
+  const chatBadge = unread > 0 ? (unread > 99 ? '99+' : unread) : undefined;
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -50,7 +78,17 @@ export default function MainTabs() {
       <Tab.Screen
         name={ROUTES.TAB_CHAT}
         component={M04ChatList}
-        options={{ tabBarLabel: 'Chat', tabBarIcon: renderChatIcon }}
+        options={{
+          tabBarLabel: 'Chat',
+          tabBarIcon: renderChatIcon,
+          tabBarBadge: chatBadge,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.primary,
+            color: colors.textInverse,
+            fontSize: 10,
+            fontWeight: '700',
+          },
+        }}
       />
       <Tab.Screen
         name={ROUTES.TAB_CAMPAIGNS}

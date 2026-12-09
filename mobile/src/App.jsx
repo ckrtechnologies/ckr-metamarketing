@@ -5,9 +5,11 @@ import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-c
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Provider as ReduxProvider } from 'react-redux';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import store from './store';
 import RootNavigator from './navigation/RootNavigator';
+
+export const navigationRef = createNavigationContainerRef();
 
 export default function App() {
   return (
@@ -16,8 +18,8 @@ export default function App() {
         <KeyboardProvider statusBarTranslucent>
           <ReduxProvider store={store}>
             <BottomSheetModalProvider>
-              <NavigationContainer>
-                <RootNavigator />
+              <NavigationContainer ref={navigationRef}>
+                <RootNavigator navigationRef={navigationRef} />
               </NavigationContainer>
             </BottomSheetModalProvider>
           </ReduxProvider>
