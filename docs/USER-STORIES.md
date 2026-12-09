@@ -1,6 +1,6 @@
 # CKR Meta Marketing — User Stories (v1.2)
 
-- **Client:** Panda Machines / CKR Meta Marketing (India)
+- **Client:** CKR Technologies — In-House (India)
 - **Prepared by:** CKR Technologies · 03 Nov 2026
 - **Model:** Meta Cloud API Marketing, CRM, WhatsApp Automation, Website Lead Engine & Multi-Channel Upgrades
 - **Scope Version:** v1.2 (Includes Website Lead Capture & Auto-Ingestion to CRM)
@@ -27,7 +27,7 @@
 
 | ID | User Story | Type | Pri | Status |
 |---|---|---|---|---|
-| W01 | As a **Prospective Buyer**, I want to browse Panda Machines' product catalogue and submit an inquiry with my name, phone number, city, and machine model so that the sales team can contact me with a quote. | Website | P1 | Ready |
+| W01 | As a **Prospective Buyer**, I want to submit an inquiry with my name, phone number, city, and service/product of interest via the leads API so that the sales team can contact me with a quote. | API / CRM | P1 | Ready |
 | W02 | As a **Prospective Buyer**, I want to receive instant on-screen confirmation and a direct WhatsApp chat option after submitting the form so that I can immediately connect with a representative. | Website | P1 | Ready |
 
 ---

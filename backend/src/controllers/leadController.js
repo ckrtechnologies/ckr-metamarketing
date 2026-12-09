@@ -34,7 +34,7 @@ async function captureWebsiteLead(req, res) {
     // Determine target org_id
     let orgId = customOrgId;
     if (!orgId) {
-      const targetSlug = process.env.ORG_SLUG || 'panda-infotech';
+      const targetSlug = process.env.ORG_SLUG || 'ckr-technologies';
       let { data: org } = await supabase
         .from('organizations')
         .select('id')
@@ -67,14 +67,14 @@ async function captureWebsiteLead(req, res) {
         websiteGroup = await contactRepo.createGroup({
           org_id: orgId,
           name: 'Website Leads',
-          vertical: 'Panda Machines Website Inquiries'
+          vertical: 'CKR Website Inquiries'
         });
       }
     } catch (groupErr) {
       console.warn('[leadController] Note: group resolution warning:', groupErr.message);
     }
 
-    const selectedProduct = product_interest || machine_model || 'General Machine Inquiry';
+    const selectedProduct = product_interest || machine_model || 'General Inquiry';
     const timestamp = new Date().toISOString();
 
     // Check if contact already exists with this phone number

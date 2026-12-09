@@ -44,7 +44,7 @@ export default function AuthPage({ onAuth, mode }) {
         <div className="auth-logo">
           <span>🟢</span>
           <div>
-            <div className="auth-logo-brand">PandaInfotech Marketing</div>
+            <div className="auth-logo-brand">CKR Meta Marketing</div>
             <div className="auth-logo-tagline">WhatsApp Campaign Platform</div>
           </div>
         </div>

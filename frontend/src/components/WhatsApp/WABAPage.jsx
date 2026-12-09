@@ -200,7 +200,7 @@ export default function WABAPage() {
 
             <form onSubmit={handleConnect} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {[
-                { name: 'display_name',    label: 'Display Name',      placeholder: 'Healthy Manushya' },
+                { name: 'display_name',    label: 'Display Name',      placeholder: 'CKR Technologies' },
                 { name: 'display_number',  label: 'Display Number',    placeholder: '+91 78140 51127' },
                 { name: 'phone_number_id', label: 'Phone Number ID',   placeholder: '443930708804530' },
                 { name: 'waba_id',         label: 'WABA ID',           placeholder: '469743566216329' },
@@ -257,7 +257,7 @@ export default function WABAPage() {
                   className="form-input"
                   value={editForm.display_name}
                   onChange={e => setEditForm(f => ({ ...f, display_name: e.target.value }))}
-                  placeholder="Healthy Manushya"
+                  placeholder="CKR Technologies"
                   required
                 />
               </div>

@@ -14,7 +14,6 @@ import ReportsPage   from './components/Reports/ReportsPage.jsx';
 import MediaManager  from './components/Media/MediaManager.jsx';
 import AdsManagerPage      from './components/FutureUpgrades/AdsManagerPage.jsx';
 import SchedulePostingPage from './components/FutureUpgrades/SchedulePostingPage.jsx';
-import WebsiteLeadForm     from './components/WebsiteLeadForm/WebsiteLeadForm.jsx';
 
 function ProtectedRoute({ user, org, title, children }) {
   if (!isLoggedIn() || !user) return <Navigate to="/login" replace />;
@@ -67,8 +66,6 @@ export default function App() {
       <Routes>
         <Route path="/login"    element={<AuthPage onAuth={(u, o) => { setUser(u); setOrg(o); }} mode="login" />} />
         <Route path="/register" element={<Navigate to="/login" replace />} />
-        <Route path="/lead-form" element={<WebsiteLeadForm />} />
-        <Route path="/enquiry"   element={<WebsiteLeadForm />} />
 
         <Route path="/dashboard" element={
           <ProtectedRoute user={user} org={org} title="Dashboard">

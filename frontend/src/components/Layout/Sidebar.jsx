@@ -59,8 +59,8 @@ export default function Sidebar({ user, isOpen, onClose }) {
       <div className="sidebar__logo">
         <span className="sidebar__logo-icon">🟢</span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="sidebar__logo-brand">Panda Infotech</div>
-          <div className="sidebar__logo-sub">Marketing Panel</div>
+          <div className="sidebar__logo-brand">CKR Technologies</div>
+          <div className="sidebar__logo-sub">Meta Marketing</div>
         </div>
         {onClose && (
           <button className="sidebar-close-btn" onClick={onClose} aria-label="Close menu">✕</button>

@@ -170,14 +170,16 @@ function formatWhatsAppText(text, customerName) {
 
 function handleDefaultButtonClick(btn, setText) {
   if (btn.type === 'URL') {
-    let url = btn.url ? btn.url.trim() : 'https://pandamachines.com';
+    let url = btn.url ? btn.url.trim() : 'https://ckrtechnologies.in';
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       url = 'https://' + url;
     }
     window.open(url, '_blank', 'noopener,noreferrer');
   } else if (btn.type === 'PHONE_NUMBER') {
-    const phone = btn.phone_number ? btn.phone_number.trim() : '+917982296878';
-    window.open(`tel:${phone.replace(/\s+/g, '')}`, '_self');
+    const phone = btn.phone_number ? btn.phone_number.trim() : '';
+    if (phone) {
+      window.open(`tel:${phone.replace(/\s+/g, '')}`, '_self');
+    }
   } else if (btn.type === 'QUICK_REPLY') {
     if (setText) setText(btn.text || '');
   }
