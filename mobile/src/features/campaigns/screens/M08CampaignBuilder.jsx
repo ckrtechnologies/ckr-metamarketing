@@ -18,6 +18,7 @@ import {
   useLaunchCampaignMutation,
   useListGroupsQuery,
   useListTemplatesQuery,
+  useListWabaAccountsQuery,
 } from '../../../store/api';
 import { colors, radii, spacing, typography } from '../../../theme/tokens';
 
@@ -30,9 +31,10 @@ export default function M08CampaignBuilder() {
   const [errorMsg, setErrorMsg] = useState('');
 
   const { data: wabaData } = useGetActiveWabaQuery();
-  const wabaId = wabaData?.account?.id;
+  const { data: allWabaData } = useListWabaAccountsQuery();
+  const wabaId = wabaData?.account?.id || allWabaData?.accounts?.[0]?.id;
 
-  const { data: tplData } = useListTemplatesQuery(wabaId, { skip: !wabaId });
+  const { data: tplData, isLoading: loadingTpl } = useListTemplatesQuery(wabaId, { skip: !wabaId });
   const { data: grpData } = useListGroupsQuery();
   const [createCampaign, { isLoading: creating }] = useCreateCampaignMutation();
   const [launchCampaign, { isLoading: launching }] = useLaunchCampaignMutation();
@@ -121,22 +123,30 @@ export default function M08CampaignBuilder() {
 
         <View style={styles.field}>
           <Text style={styles.label}>Approved Template</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-            {templates.map(t => (
-              <Pressable
-                key={t.id || t.name}
-                onPress={() => {
-                  setTemplateName(t.name);
-                  setTemplateLang(t.language || 'en');
-                }}
-                style={[styles.chip, templateName === t.name && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, templateName === t.name && styles.chipTextActive]}>
-                  {t.name}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+          {loadingTpl ? (
+            <Text style={styles.hint}>Loading templates...</Text>
+          ) : templates.length === 0 ? (
+            <Text style={styles.hint}>
+              {wabaId ? 'No approved templates found on this WABA.' : 'No WABA account connected.'}
+            </Text>
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+              {templates.map(t => (
+                <Pressable
+                  key={t.id || t.name}
+                  onPress={() => {
+                    setTemplateName(t.name);
+                    setTemplateLang(t.language || 'en');
+                  }}
+                  style={[styles.chip, templateName === t.name && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, templateName === t.name && styles.chipTextActive]}>
+                    {t.name}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
         </View>
 
         <View style={styles.field}>
@@ -171,6 +181,7 @@ const styles = StyleSheet.create({
   form: { gap: spacing.lg },
   field: { gap: spacing.xs },
   label: { ...typography.body, fontWeight: '600' },
+  hint: { ...typography.caption },
   input: {
     height: 48,
     backgroundColor: colors.bgSurface,

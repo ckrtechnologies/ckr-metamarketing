@@ -11,7 +11,7 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Screen from '../../../shared/layout/Screen';
 import AppBar from '../../../shared/layout/AppBar';
-import { useCreateTemplateMutation } from '../../../store/api';
+import { useCreateTemplateMutation, useGetActiveWabaQuery, useListWabaAccountsQuery } from '../../../store/api';
 import { colors, radii, spacing, typography } from '../../../theme/tokens';
 
 const CATEGORIES = ['MARKETING', 'UTILITY', 'AUTHENTICATION'];
@@ -20,7 +20,9 @@ const LANGUAGES = ['en', 'en_US', 'hi'];
 export default function M17TemplateBuilder() {
   const navigation = useNavigation();
   const route = useRoute();
-  const wabaId = route.params?.wabaId;
+  const { data: activeWaba } = useGetActiveWabaQuery();
+  const { data: allWaba } = useListWabaAccountsQuery();
+  const wabaId = route.params?.wabaId || activeWaba?.account?.id || allWaba?.accounts?.[0]?.id;
 
   const [name, setName] = useState('');
   const [category, setCategory] = useState('MARKETING');
@@ -35,6 +37,10 @@ export default function M17TemplateBuilder() {
   const [createTemplate, { isLoading }] = useCreateTemplateMutation();
 
   async function handleSubmit() {
+    if (!wabaId) {
+      setErrorMsg('No WhatsApp Business account connected. Connect a WA Number first.');
+      return;
+    }
     if (!name.trim() || !bodyText.trim()) {
       setErrorMsg('Template name and body text are required.');
       return;

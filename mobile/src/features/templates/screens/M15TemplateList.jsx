@@ -8,7 +8,7 @@ import AppBar from '../../../shared/layout/AppBar';
 import SkeletonList from '../../../shared/ui/SkeletonList';
 import ErrorRetry from '../../../shared/ui/ErrorRetry';
 import EmptyState from '../../../shared/ui/EmptyState';
-import { useGetActiveWabaQuery, useListTemplatesQuery } from '../../../store/api';
+import { useGetActiveWabaQuery, useListTemplatesQuery, useListWabaAccountsQuery } from '../../../store/api';
 import { ROUTES } from '../../../navigation/routes';
 import { colors, radii, spacing, typography } from '../../../theme/tokens';
 
@@ -19,7 +19,8 @@ export default function M15TemplateList() {
   const [statusFilter, setStatusFilter] = useState('ALL');
 
   const { data: wabaData, isLoading: loadingWaba } = useGetActiveWabaQuery();
-  const wabaId = wabaData?.account?.id;
+  const { data: allWabaData, isLoading: loadingAllWaba } = useListWabaAccountsQuery();
+  const wabaId = wabaData?.account?.id || allWabaData?.accounts?.[0]?.id;
 
   const { data, isLoading, isFetching, isError, error, refetch } = useListTemplatesQuery(wabaId, {
     skip: !wabaId,
@@ -61,7 +62,7 @@ export default function M15TemplateList() {
         </ScrollView>
       </View>
 
-      {loadingWaba || isLoading ? (
+      {loadingWaba || loadingAllWaba || isLoading ? (
         <SkeletonList count={5} height={68} />
       ) : !wabaId ? (
         <EmptyState
